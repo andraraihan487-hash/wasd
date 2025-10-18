@@ -1,0 +1,474 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>!</title>
+    <style>
+        :root {
+            --iphone-width: 390px;
+            --iphone-height: 100vh;
+            --cake-color: #f2d4a9;
+            --frosting-color: #fff;
+            --strawberry-color: #e63946;
+            --confetti-colors: #f4a261, #e76f51, #2a9d8f, #264653, #e9c46a, #fca311;
+        }
+
+        body {
+            margin: 0;
+            font-family: 'Poppins', 'Helvetica Neue', sans-serif;
+            background-color: #1a1a1a;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh; /* ✅ allows page to expand if content is taller */
+            overflow-y: auto;  /* ✅ enables vertical scrolling */
+
+        }
+
+        /* iPhone 12 container */
+        .iphone-container {
+    width: var(--iphone-width);
+    height: var(--iphone-height);
+    background-color: #000;
+    
+    position: relative;
+    overflow: hidden;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+}
+
+        
+        /* The "screen" of the phone */
+        .screen {
+            width: 100%;
+            height: 100%;
+            background-image: url(hamster.jpg);
+            border-radius: 40px;
+            position: relative;
+            overflow: hidden;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+
+        /* Cake elements */
+        .cake-container {
+            position: relative;
+            transition: opacity 0.5s ease-in-out, transform 0.5s ease-in-out;
+            z-index: 10;
+            display: flex; /* Using flex to help center content */
+            flex-direction: column;
+            align-items: center;
+        }
+
+        .plate {
+            width: 250px;
+            height: 10px;
+            background: #f0f0f0;
+            border-radius: 50%;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.2);
+            margin-top: 130px; /* Pushed down to make space for text */
+        }
+
+        .cake {
+            position: relative;
+            width: 200px;
+            height: 100px;
+            bottom: 5px; /* Sits on the plate */
+        }
+        
+        /* NEW: Instruction text style */
+        .instruction-text {
+            color: black;
+            font-size: 1rem;
+            margin-top: 15px; /* Space between plate and text */
+            opacity: 1;
+            transition: opacity 0.3s ease;
+            animation: pulse 2s infinite ease-in-out;
+        }
+
+        @keyframes pulse {
+            0% { transform: scale(1); }
+            50% { transform: scale(1.05); }
+            100% { transform: scale(1); }
+        }
+
+        .layer {
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            background: var(--cake-color);
+            border: 3px solid #b48c62;
+            box-sizing: border-box;
+        }
+
+        .frosting {
+            position: absolute;
+            top: -20px;
+            left: 0;
+            width: 100%;
+            height: 20px;
+            background: var(--frosting-color);
+            border-radius: 50% 50% 0 0 / 100% 100% 0 0;
+        }
+        .frosting::before {
+            content: '';
+            position: absolute;
+            bottom: -10px;
+            left: 0;
+            width: 100%;
+            height: 10px;
+            background: radial-gradient(circle at 12.5% 100%, transparent 10px, var(--frosting-color) 10.5px),
+                        radial-gradient(circle at 37.5% 100%, transparent 10px, var(--frosting-color) 10.5px),
+                        radial-gradient(circle at 62.5% 100%, transparent 10px, var(--frosting-color) 10.5px),
+                        radial-gradient(circle at 87.5% 100%, transparent 10px, var(--frosting-color) 10.5px);
+            background-size: 50px 10px;
+        }
+
+        .candle-container {
+            position: absolute;
+            width: 100%;
+            height: 50px;
+            top: -65px;
+            display: flex;
+            justify-content: space-around;
+            padding: 0 40px;
+            box-sizing: border-box;
+        }
+
+        .candle {
+            width: 8px;
+            height: 40px;
+            background: repeating-linear-gradient(-45deg, #e63946, #e63946 5px, #f1faee 5px, #f1faee 10px);
+            border-radius: 5px 5px 0 0;
+            position: relative;
+            cursor: pointer;
+        }
+
+        .flame {
+            position: absolute;
+            top: -15px;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 10px;
+            height: 15px;
+            background: #fca311;
+            border-radius: 50% 50% 50% 50% / 60% 60% 40% 40%;
+            opacity: 0;
+            transition: opacity 0.3s ease-in-out;
+        }
+        
+        .flame.lit {
+            opacity: 1;
+            animation: flicker 1s ease-in-out infinite alternate;
+        }
+
+        @keyframes flicker {
+            0% { transform: translateX(-50%) scaleY(1) scaleX(1); opacity: 1; }
+            50% { transform: translateX(-55%) scaleY(0.95) scaleX(1.05); opacity: 0.8; }
+            100% { transform: translateX(-50%) scaleY(1.05) scaleX(1); opacity: 1; }
+        }
+        
+        .number {
+            position: absolute;
+            top: 20px;
+            font-size: 3.5rem;
+            font-weight: bold;
+            color: var(--strawberry-color);
+            text-shadow: -2px 2px 0px #fff, -3px 3px 0px rgba(0,0,0,0.1);
+        }
+        
+        .number-two {
+            left: 67px;
+        }
+
+        .number-three {
+            right: 67px;
+        }
+
+        /* Birthday Message */
+        .birthday-message {
+            color: black;
+            text-align: center;
+            opacity: 0;
+            transform: scale(0.8);
+            transition: opacity 0.8s ease-out 0.5s, transform 0.8s ease-out 0.5s;
+            position: absolute;
+            padding: 0 20px;
+            pointer-events: none;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+        
+        .birthday-message.visible {
+            opacity: 1;
+            transform: scale(1);
+            pointer-events: auto;
+        }
+        
+        /* NEW: Class to hide the first message */
+        .birthday-message.hidden {
+            opacity: 0;
+            transform: scale(0.8);
+            pointer-events: none;
+        }
+
+        .birthday-message h1 {
+            font-size: 2.2rem;
+            margin: 5px 0;
+            font-weight: 700;
+            line-height: 1.2;
+            text-shadow: 0 0 20px rgba(255, 255, 255, 0.5);
+        }
+        
+        .birthday-message p {
+            font-size: 4rem;
+            margin-top: 15px;
+            font-weight: 500;
+        }
+        
+        .birthday-image {
+            margin-top: 20px;
+            border-radius: 15px;
+            max-width: 90%;
+            border: 3px solid #fff;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.3);
+        }
+
+        .surprise-button {
+            margin-top: 25px;
+            padding: 12px 25px;
+            font-size: 1rem;
+            font-family: 'Poppins', sans-serif;
+            font-weight: bold;
+            color: var(--strawberry-color);
+            background-color: #fff;
+            border: none;
+            border-radius: 25px;
+            cursor: pointer;
+            transition: transform 0.2s ease, box-shadow 0.2s ease;
+            box-shadow: 0 4px 10px rgba(0,0,0,0.2);
+        }
+        
+        .surprise-button:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 15px rgba(0,0,0,0.3);
+        }
+        
+        /* NEW: Final message styles */
+        .final-message {
+    position: absolute;
+    color: black;
+    text-align: justify;
+    display: none; /* Initially hidden */
+    flex-direction: column;
+    align-items: center;
+    opacity: 0;
+    transform: scale(0.9);
+    transition: opacity 0.8s ease, transform 0.8s ease;
+    width: 90%;
+
+    /* NEW: fading overlay */
+    background: rgba(255, 255, 255, 0.3); /* white with 70% opacity */
+    padding: 20px;
+    border-radius: 15px;
+    backdrop-filter: blur(5px); /* optional: blur the background behind it */
+}
+
+        .final-message.visible {
+            display: flex;
+            opacity: 1;
+            transform: scale(1);
+        }
+
+        .final-message img {
+            max-width: 90%;
+            border-radius: 15px;
+            border: 3px solid #fff;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.3);
+        }
+
+        .final-message p {
+            font-size: 1.3rem; /* Adjust as needed */
+            margin-top: 20px;
+            line-height: 1.5;
+        }
+
+
+        /* Explosion styles */
+        .confetti-container {
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            top: 0;
+            left: 0;
+            overflow: hidden;
+            pointer-events: none;
+        }
+
+        .confetti {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            width: 8px;
+            height: 8px;
+            opacity: 0;
+        }
+
+        .cake-container.exploded {
+            opacity: 0;
+            transform: scale(1.5);
+        }
+
+        .cake-container.exploded .flame {
+            opacity: 0;
+        }
+
+    </style>
+</head>
+<body>
+    <audio id="birthday-song" src="your-song.mp3" preload="auto"></audio>
+
+    <div class="iphone-container">
+        <div class="screen">
+            <div class="cake-container" id="cake-container">
+                <div class="cake">
+                    <div class="layer"></div>
+                    <div class="frosting"></div>
+                    <div class="number number-two">2</div>
+                    <div class="number number-three">3</div>
+                     <div class="candle-container">
+                        <div class="candle"><div class="flame"></div></div>
+                        <div class="candle"><div class="flame"></div></div>
+                        <div class="candle"><div class="flame"></div></div>
+                    </div>
+                </div>
+        
+                <p class="instruction-text" id="instruction-text">Tap the candles to light the candles!</p>
+            </div>
+
+            <div class="confetti-container" id="confetti-container"></div>
+
+            <div class="birthday-message" id="birthday-message">
+                <h1>Happy Birthday!</h1>
+                <h1>お誕生日おめでとう</h1>
+                <h1>Selamat Ulang Tahun!</h1>
+                <p>Miwah</p>
+                <img src="IMG_5594.jpg" alt="Birthday Surprise" class="birthday-image">
+                <button class="surprise-button" id="surprise-button">what's this button</button>
+            </div>
+            
+            <div class="final-message" id="final-message">
+                <img src="memoji.jpg" alt="">
+              
+
+                <p>
+                    Happy birthday Miwaaaaaaa! Enjoy your birthday to the fullest. I rarely make this type of stuff so I dont really know what to say lol. You are one of the greatest person that I met and truly treasure. So don't let anyone say otherwise. I really appreciate our calls and hope we can meet again next year and do random shit. I hope you have a good time the rest time of this year and so on in the future. P.S. dont show this to anyone cause I'll be embarrassed (crying emoji)
+                </p>
+            </div>
+
+        </div>
+    </div>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+            const cakeContainer = document.getElementById('cake-container');
+            const birthdayMessage = document.getElementById('birthday-message');
+            const confettiContainer = document.getElementById('confetti-container');
+            const candles = document.querySelectorAll('.candle');
+            const instructionText = document.getElementById('instruction-text');
+            let litCandlesCount = 0;
+
+            // NEW: Get references to the new elements
+            const surpriseButton = document.getElementById('surprise-button');
+            const birthdaySong = document.getElementById('birthday-song');
+            const finalMessage = document.getElementById('final-message');
+
+            candles.forEach(candle => {
+                candle.addEventListener('click', () => {
+                    const flame = candle.querySelector('.flame');
+                    if (!flame.classList.contains('lit')) {
+                        flame.classList.add('lit');
+                        litCandlesCount++;
+
+                        if (litCandlesCount === candles.length) {
+                             instructionText.style.opacity = 0; // Hide instruction text
+                            setTimeout(explode, 1000);
+                        }
+                    }
+                });
+            });
+
+            // NEW: Add click event listener for the surprise button
+            surpriseButton.addEventListener('click', () => {
+                // 1. Play the song
+                birthdaySong.play();
+
+                // 2. Hide the current birthday message
+                birthdayMessage.classList.add('hidden');
+                
+                // 3. After the first message fades out, show the final message
+                setTimeout(() => {
+                    birthdayMessage.style.display = 'none'; // Completely remove it
+                    finalMessage.classList.add('visible'); // Fade in the final message
+                }, 800); // This duration should match the CSS transition
+            });
+
+            function explode() {
+                cakeContainer.classList.add('exploded');
+                
+                const confettiCount = 150;
+                const confettiColors = ['#f4a261', '#e76f51', '#2a9d8f', '#264653', '#e9c46a', '#fca311'];
+
+                for (let i = 0; i < confettiCount; i++) {
+                    const confetti = document.createElement('div');
+                    confetti.classList.add('confetti');
+                    
+                    const randomColor = confettiColors[Math.floor(Math.random() * confettiColors.length)];
+                    const size = Math.random() * 10 + 5;
+                    confetti.style.width = `${size}px`;
+                    confetti.style.height = `${size}px`;
+                    confetti.style.backgroundColor = randomColor;
+                    
+                    confettiContainer.appendChild(confetti);
+
+                    const angle = Math.random() * 360;
+                    const radius = Math.random() * 200 + 150;
+                    const delay = Math.random() * 0.2;
+                    const duration = Math.random() * 1 + 0.8;
+                    
+                    const x = Math.cos(angle * Math.PI / 180) * radius;
+                    const y = Math.sin(angle * Math.PI / 180) * radius;
+
+                    const animationName = `confetti-anim-${i}`;
+                    const keyframes = `
+                        @keyframes ${animationName} {
+                            0% {
+                                transform: translate(0, 0) rotate(0deg);
+                                opacity: 1;
+                            }
+                            100% {
+                                transform: translate(${x}px, ${y}px) rotate(${Math.random() * 720}deg);
+                                opacity: 0;
+                            }
+                        }
+                    `;
+                    
+                    const styleSheet = document.styleSheets[0];
+                    styleSheet.insertRule(keyframes, styleSheet.cssRules.length);
+
+                    confetti.style.animation = `${animationName} ${duration}s ${delay}s ease-out forwards`;
+                }
+                
+                cakeContainer.addEventListener('transitionend', () => {
+                       birthdayMessage.classList.add('visible');
+                }, { once: true });
+            }
+        });
+    </script>
+
+</body>
+</html>
